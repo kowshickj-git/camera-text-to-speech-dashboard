@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Time Object Detection and Text To Speech System for Enhancing Accessibility of Visually Impaired</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">Real Time Object Detection and Text To Speech System for Enhancing Accessibility of Visually Impaired</h1>
+            <p class="subtitle">Live Camera Feed with OCR and Text-to-Speech</p>
+        </header>
+
+        <!-- Status Indicators -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-indicator active" id="camera-status"></span>
+                <span class="status-label">Camera: <span id="camera-text">Active</span></span>
+            </div>
+            <div class="status-item">
+                <span class="status-indicator" id="ocr-status"></span>
+                <span class="status-label">OCR: <span id="ocr-text">Idle</span></span>
+            </div>
+            <div class="status-item">
+                <span class="status-indicator" id="tts-status"></span>
+                <span class="status-label">Speech: <span id="tts-text">Ready</span></span>
+            </div>
+        </div>
+
+        <!-- Video Feed Container -->
+        <div class="video-container">
+            <div class="video-wrapper">
+                <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Live Camera Feed">
+                <div class="video-overlay">
+                    <span class="live-badge">● LIVE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detected Text Panel -->
+        <div class="text-panel">
+            <div class="panel-header">
+                <span class="panel-icon">📝</span>
+                <h2>Detected Text</h2>
+            </div>
+            <div class="detected-text" id="detected-text">
+                <p class="placeholder">(Waiting for text detection...)</p>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <p>📷 Point the camera at any text to detect and hear it spoken aloud</p>
+            <p>🔊 Speech activates automatically when new text is detected</p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Accessibility Enhancement System | Running Locally | No Cloud Services</p>
+        </footer>
+    </div>
+
+    <script>
+        // Update status and detected text periodically
+        function updateStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    // Update camera status
+                    const cameraIndicator = document.getElementById('camera-status');
+                    const cameraText = document.getElementById('camera-text');
+                    if (data.camera_active) {
+                        cameraIndicator.classList.add('active');
+                        cameraText.textContent = 'Active';
+                    } else {
+                        cameraIndicator.classList.remove('active');
+                        cameraText.textContent = 'Inactive';
+                    }
+
+                    // Update OCR status
+                    const ocrIndicator = document.getElementById('ocr-status');
+                    const ocrText = document.getElementById('ocr-text');
+                    if (data.ocr_running) {
+                        ocrIndicator.classList.add('processing');
+                        ocrText.textContent = 'Processing...';
+                    } else {
+                        ocrIndicator.classList.remove('processing');
+                        ocrIndicator.classList.add('active');
+                        ocrText.textContent = 'Ready';
+                    }
+
+                    // Update TTS status
+                    const ttsIndicator = document.getElementById('tts-status');
+                    const ttsText = document.getElementById('tts-text');
+                    if (data.tts_speaking) {
+                        ttsIndicator.classList.add('speaking');
+                        ttsText.textContent = 'Speaking...';
+                    } else {
+                        ttsIndicator.classList.remove('speaking');
+                        ttsIndicator.classList.add('active');
+                        ttsText.textContent = 'Ready';
+                    }
+
+                    // Update detected text
+                    const textDiv = document.getElementById('detected-text');
+                    if (data.detected_text && data.detected_text !== "(No text detected)") {
+                        textDiv.innerHTML = '<p class="text-content">' + escapeHtml(data.detected_text) + '</p>';
+                    } else {
+                        textDiv.innerHTML = '<p class="placeholder">(No text detected - point camera at text)</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching status:', error);
+                });
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update status every 500ms
+        setInterval(updateStatus, 500);
+
+        // Initial update
+        updateStatus();
+
+        // Handle video feed errors
+        document.getElementById('video-feed').onerror = function() {
+            console.error('Video feed error');
+            this.style.background = '#1a1a2e';
+        };
+    </script>
+</body>
+</html>

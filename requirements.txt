@@ -1,0 +1,31 @@
+# Camera Text-to-Speech Dashboard Dependencies
+# =============================================
+# All packages work offline after initial installation
+
+# Web Framework for Dashboard
+flask>=3.0.0
+
+# Computer Vision
+opencv-python>=4.8.0
+
+# OCR Engine (Offline, no API keys needed)
+easyocr>=1.7.0
+
+# Text-to-Speech (Windows SAPI via pywin32)
+pywin32>=306
+
+# Numerical Processing (required by OpenCV and EasyOCR)
+numpy>=1.24.0
+
+# Deep Learning Backend for EasyOCR
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Image Processing (used by EasyOCR)
+Pillow>=10.0.0
+
+# Additional EasyOCR dependencies
+python-bidi>=0.4.2
+PyYAML>=6.0
+scikit-image>=0.21.0
+scipy>=1.11.0
